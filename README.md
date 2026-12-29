@@ -28,6 +28,13 @@ Download each batch before starting another. The server reuses the same output f
 
 ## Use a text file instead
 
-Put one item per line in `input.txt` and run `uv run python main.py`. Import `output.txt` in Anki with a semicolon as the field separator. The CLI tries to copy audio to a fixed Linux profile in [src/main.py](src/main.py). If you use a different profile, copy the MP3s from `audio/` into its `collection.media` directory yourself.
+Put one item per line in `input.txt`. Create the audio directory before the first run so speech generation can save MP3s even when Forvo is disabled.
+
+```sh
+mkdir -p audio
+uv run python main.py
+```
+
+Import `output.txt` in Anki with a semicolon as the field separator. The CLI tries to copy audio to a fixed Linux profile in [src/main.py](src/main.py). If you use a different profile, copy the MP3s from `audio/` into its `collection.media` directory yourself.
 
 For the newer workflow with Wiktionary checks and a self-hosted Anki collection, see [anki-card-generator](https://github.com/viniciusbregoli/anki-card-generator).
