@@ -1,59 +1,33 @@
-# Reverso Anki
+# German flashcards for Anki
 
-An AI-powered Python tool to automatically create German Anki flashcards. It uses the OpenAI API for translation, gender detection, and context sentences, and the Forvo API for audio pronunciations.
+Paste German words, expressions or sentences into the web app, one per line. Review the English translations and example sentences, then download a **German Vocabulary** deck for Anki. Single words also get a reverse card so you can practice recalling the German from English.
 
-## Features
+![Three sample cards showing the articles and plurals of Bahnhof, Brücke and Fahrrad](docs/cards.png)
 
-- **AI-Powered Translations**: Uses OpenAI (`gpt-4o`) for accurate German-to-English translations.
-- **Multiple Input Types**: Supports single words, expressions, and complete sentences.
-- **Smart Gender Detection**: AI determines the grammatical gender (`der`, `die`, `das`) for nouns.
-- **AI Context Generation**: Automatically creates simple, natural example sentences for words and expressions.
-- **Audio Pronunciations**: Fetches and embeds real human pronunciations from Forvo (for single words only).
-- **Intelligent Processing**: Automatically detects input type and applies appropriate processing logic.
-- **Fully Automated**: Processes mixed content from `input.txt` and generates ready-to-import Anki cards.
+The screenshot shows the React app with sample responses. A live batch uses OpenAI for text. For single words the app tries Forvo for pronunciation, then falls back to OpenAI speech. Longer entries go straight to OpenAI for speech.
 
-## Requirements
+## Run the web app
 
-- Python 3.7+
-- Forvo API Key (for audio)
-- OpenAI API Key (for all text generation)
+Use Python 3.13.7 or later, [uv](https://docs.astral.sh/uv/) and Node.js with npm. From the repository root, run the following commands.
 
-## Installation
-
-1.  **Clone the repository and navigate into it.**
-2.  **Install dependencies:**
-    ```bash
-    pip install -r requirements.txt
-    ```
-3.  **Set up API Keys:**
-    -   Rename `env_template.txt` to `.env`.
-    -   Add your Forvo and OpenAI API keys to the `.env` file.
-
-## How to Use
-
-1.  **Add Content**: Open `input.txt` and add your German content, one item per line:
-    - Single words: `hauptbahnhof`
-    - Expressions: `guten Tag`
-    - Sentences: `Wie geht es dir?`
-2.  **Run the Script**:
-    ```bash
-    python main.py
-    ```
-3.  **Import to Anki**:
-    -   A new `output.txt` file will be created.
-    -   Open Anki, go to `File > Import`, and select `output.txt`.
-    -   The audio files in the `audio/` directory need to be manually moved to your Anki `collection.media` folder.
-
-## Project Structure
-
+```sh
+uv sync --frozen
+npm ci --prefix web
+npm run build --prefix web
 ```
-openai-anki/
-├── main.py                 # Main entry point
-├── src/                    # Source code
-│   ├── openai_api.py      # Handles all OpenAI API calls
-│   └── ...                 # Other source files
-├── utils/                  # Helper functions
-├── input.txt               # Your German content (words, expressions, sentences)
-├── output.txt              # Generated Anki cards
-└── audio/                  # Downloaded .mp3 pronunciations
+
+Create a local `.env` file using the names in [env_template.txt](env_template.txt). Set `OPENAI_API_KEY` for generation. Set `API_KEY` if you want to use Forvo. Generation sends the text to these services and can incur charges.
+
+```sh
+uv run uvicorn server:app --host 127.0.0.1 --port 8081
 ```
+
+Open <http://127.0.0.1:8081/> and choose **Generate Cards**. Select **Download Package (.apkg)** and open the file in Anki. The package includes the available audio.
+
+Download each batch before starting another. The server reuses the same output files and clears old MP3s from `audio/`. Regenerating a single card updates the preview only. The download still contains the original batch.
+
+## Use a text file instead
+
+Put one item per line in `input.txt` and run `uv run python main.py`. Import `output.txt` in Anki with a semicolon as the field separator. The CLI tries to copy audio to a fixed Linux profile in [src/main.py](src/main.py). If you use a different profile, copy the MP3s from `audio/` into its `collection.media` directory yourself.
+
+For the newer workflow with Wiktionary checks and a self-hosted Anki collection, see [anki-card-generator](https://github.com/viniciusbregoli/anki-card-generator).
